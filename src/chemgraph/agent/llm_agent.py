@@ -6,6 +6,7 @@ from chemgraph.tools.local_model_loader import load_ollama_model
 from chemgraph.tools.anthropic_loader import load_anthropic_model
 from chemgraph.tools.gemini_loader import load_gemini_model
 from chemgraph.tools.groq_loader import load_groq_model
+from chemgraph.tools.dreams_tools import DREAMS_TOOLS
 from chemgraph.models.supported_models import (
     supported_openai_models,
     supported_ollama_models,
