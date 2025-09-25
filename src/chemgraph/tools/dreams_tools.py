@@ -5,7 +5,7 @@ import pandas as pd
 from math import e
 from networkx import predecessor
 import pandas as pd
-from src.utils import *
+from src.chemgraph.utils.utils_dreams import *
 from src.myCANVAS import CANVAS
 from ase import Atoms, Atom
 from langchain.agents import tool
