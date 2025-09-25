@@ -5,8 +5,8 @@ import pandas as pd
 from math import e
 from networkx import predecessor
 import pandas as pd
-from src.chemgraph.utils.utils_dreams import *
-from src.chemgraph.utils.canvas import CANVAS
+from chemgraph.utils.utils_dreams import *
+from chemgraph.utils.canvas import CANVAS
 from ase import Atoms, Atom
 from langchain.agents import tool
 from langgraph.prebuilt import create_react_agent
@@ -42,7 +42,7 @@ from filecmp import cmp
 import contextlib
 from autocat.surface import generate_surface_structures
 from autocat.adsorption import get_adsorption_sites, get_adsorbate_height_estimate
-from src import var
+from chemgraph import var
 
 ##################################################################################################
 ##                                        Common tools                                          ##
