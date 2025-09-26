@@ -4,15 +4,15 @@ from langgraph.graph import StateGraph, END
 from langchain_core.messages import ToolMessage
 from langchain_openai import ChatOpenAI
 from langgraph.checkpoint.memory import MemorySaver
-from chemgraph.tools.ase_tools import (
-    run_ase,
-    save_atomsdata_to_file,
-    file_to_atomsdata,
-)
-from chemgraph.tools.cheminformatics_tools import (
-    molecule_name_to_smiles,
-    smiles_to_atomsdata,
-)
+# from chemgraph.tools.ase_tools import (
+#     run_ase,
+#     save_atomsdata_to_file,
+#     file_to_atomsdata,
+# )
+# from chemgraph.tools.cheminformatics_tools import (
+#     molecule_name_to_smiles,
+#     smiles_to_atomsdata,
+# )
 from chemgraph.tools.dreams_tools import find_pseudopotential, submit_single_job,write_script,calculate_lc,generate_convergence_test,generate_eos_test,\
 submit_and_monitor_job,find_job_list,read_energy_from_output,add_resource_suggestion,get_kspacing_ecutwfc
 from chemgraph.prompt.multi_agent_prompt import (
@@ -219,13 +219,14 @@ def WorkerAgent(state: ManagerWorkerState, llm: ChatOpenAI, system_prompt: str, 
         Updated state containing the worker's response and results
     """
     if tools is None:
-        tools = [
-            file_to_atomsdata,
-            smiles_to_atomsdata,
-            run_ase,
-            molecule_name_to_smiles,
-            save_atomsdata_to_file,
-        ]
+        # tools = [
+        #     file_to_atomsdata,
+        #     smiles_to_atomsdata,
+        #     run_ase,
+        #     molecule_name_to_smiles,
+        #     save_atomsdata_to_file,
+        # ]
+        tools = []
 
     worker_id = state["current_worker"]
     history = state["worker_channel"].get(worker_id, [])
@@ -454,19 +455,26 @@ def contruct_multi_agent_graph(
         )
         graph_builder.add_node("extract_tasks", extract_tasks)
         graph_builder.add_node("loop_control", loop_control)
+        
+        if tools is None:
+            tools = [
+                find_pseudopotential, submit_single_job,write_script,calculate_lc, \
+                generate_convergence_test, generate_eos_test, submit_and_monitor_job, \
+                find_job_list,read_energy_from_output,add_resource_suggestion,get_kspacing_ecutwfc
+            ]
 
         graph_builder.add_node(
             "WorkerAgent",
-            lambda state: WorkerAgent(state, llm, system_prompt=executor_prompt),
+            lambda state: WorkerAgent(state, llm, system_prompt=executor_prompt, tools=tools),
         )
-        if tools is None:
-            tools = [
-                file_to_atomsdata,
-                smiles_to_atomsdata,
-                run_ase,
-                molecule_name_to_smiles,
-                save_atomsdata_to_file,
-            ]
+        # if tools is None:
+        #     tools = [
+        #         file_to_atomsdata,
+        #         smiles_to_atomsdata,
+        #         run_ase,
+        #         molecule_name_to_smiles,
+        #         save_atomsdata_to_file,
+        #     ]
 
         graph_builder.add_node(
             "tools",
