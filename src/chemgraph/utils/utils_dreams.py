@@ -8,7 +8,7 @@ from pydantic import BaseModel
 from langchain_core.runnables.graph import CurveStyle, MermaidDrawMethod, NodeStyles
 import getpass
 import pandas as pd
-from src import var
+from chemgraph import var
 from ase.io import read
 import numpy as np
 
