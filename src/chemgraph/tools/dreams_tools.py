@@ -1671,36 +1671,3 @@ def read_single_output(
         return f"Invalid output file {output_file} or calculation failed, please submit the {input_file} again."
     # time.sleep(60)
     return f"Energy read from job {input_file} is {atoms.get_potential_energy()}"
-
-DREAMS_TOOLS = [
-    inspect_my_canvas,
-    read_my_canvas,
-    write_my_canvas,
-    get_files_in_dir,
-    dummy_structure,
-    init_structure_data,
-    generateSurface_and_getPossibleSite,
-    generate_myAdsorbate,
-    add_myAdsorbate,
-    write_script,
-    write_QE_script_w_ASE,
-    write_LAMMPS_script,
-    find_classical_potential,
-    find_pseudopotential,
-    generate_convergence_test,
-    generate_eos_test,
-    get_convergence_suggestions,
-    calculate_formation_E,
-    calculate_lc,
-    get_bulk_modulus,
-    get_lattice_constant,
-    get_kspacing_ecutwfc,
-    analyze_BEEF_result,
-    find_job_list,
-    read_file,
-    add_resource_suggestion,
-    submit_and_monitor_job,
-    submit_single_job,
-    read_energy_from_output,
-    read_single_output,
-]

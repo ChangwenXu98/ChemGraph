@@ -13,6 +13,8 @@ from chemgraph.tools.cheminformatics_tools import (
     molecule_name_to_smiles,
     smiles_to_atomsdata,
 )
+from chemgraph.tools.dreams_tools import find_pseudopotential, submit_single_job,write_script,calculate_lc,generate_convergence_test,generate_eos_test,\
+submit_and_monitor_job,find_job_list,read_energy_from_output,add_resource_suggestion,get_kspacing_ecutwfc
 from chemgraph.prompt.multi_agent_prompt import (
     planner_prompt,
     executor_prompt,
