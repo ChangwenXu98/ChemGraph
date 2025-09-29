@@ -4,6 +4,7 @@ from langgraph.graph import StateGraph, END
 from langchain_core.messages import ToolMessage
 from langchain_openai import ChatOpenAI
 from langgraph.checkpoint.memory import MemorySaver
+from chemgraph import var
 # from chemgraph.tools.ase_tools import (
 #     run_ase,
 #     save_atomsdata_to_file,
@@ -194,8 +195,19 @@ def PlannerAgent(state: ManagerWorkerState, llm: ChatOpenAI, system_prompt: str)
         {"role": "user", "content": f"{state['messages']}"},
     ]
     structured_llm = llm.with_structured_output(PlannerResponse)
-    response = structured_llm.invoke(messages).model_dump_json()
-    return {"messages": [response]}
+    response = structured_llm.invoke(messages)
+
+    # record token usage if provided by the response
+    try:
+        if hasattr(response, "usage_metadata"):
+            var.TOKEN_USAGE.append(response.usage_metadata)
+            print(f"input_tokens: {response.usage_metadata.get('input_tokens')}, output_tokens: {response.usage_metadata.get('output_tokens')}")
+    except Exception:
+        # best-effort logging; don't break flow on issues
+        logger.debug("Failed to record token usage for PlannerAgent response", exc_info=True)
+
+    # keep existing behavior: return JSON-serializable representation
+    return {"messages": [response.model_dump_json() if hasattr(response, 'model_dump_json') else response]}
 
 
 def WorkerAgent(state: ManagerWorkerState, llm: ChatOpenAI, system_prompt: str, tools=None):
@@ -233,6 +245,14 @@ def WorkerAgent(state: ManagerWorkerState, llm: ChatOpenAI, system_prompt: str, 
     messages = [{"role": "system", "content": system_prompt}] + history
     llm_with_tools = llm.bind_tools(tools=tools)
     response = llm_with_tools.invoke(messages)
+
+    # record token usage if present
+    try:
+        if hasattr(response, "usage_metadata"):
+            var.TOKEN_USAGE.append(response.usage_metadata)
+            print(f"input_tokens: {response.usage_metadata.get('input_tokens')}, output_tokens: {response.usage_metadata.get('output_tokens')}")
+    except Exception:
+        logger.debug("Failed to record token usage for WorkerAgent response", exc_info=True)
 
     # Append new LLM response directly back into the worker's channel
     state["worker_channel"][worker_id].append(response)
@@ -273,6 +293,14 @@ def AggregatorAgent(state: ManagerWorkerState, llm: ChatOpenAI, system_prompt: s
         {"role": "user", "content": f"{state['messages']}"},
     ]
     response = llm.invoke(messages)
+
+    try:
+        if hasattr(response, "usage_metadata"):
+            var.TOKEN_USAGE.append(response.usage_metadata)
+            print(f"input_tokens: {response.usage_metadata.get('input_tokens')}, output_tokens: {response.usage_metadata.get('output_tokens')}")
+    except Exception:
+        logger.debug("Failed to record token usage for AggregatorAgent response", exc_info=True)
+
     return {"messages": [response]}
 
 
@@ -301,8 +329,16 @@ def ResponseAgent(
         {"role": "user", "content": f"{state['messages']}"},
     ]
     llm_structured_output = llm.with_structured_output(ResponseFormatter)
-    response = llm_structured_output.invoke(messages).model_dump_json()
-    return {"messages": [response]}
+    response = llm_structured_output.invoke(messages)
+
+    try:
+        if hasattr(response, "usage_metadata"):
+            var.TOKEN_USAGE.append(response.usage_metadata)
+            print(f"input_tokens: {response.usage_metadata.get('input_tokens')}, output_tokens: {response.usage_metadata.get('output_tokens')}")
+    except Exception:
+        logger.debug("Failed to record token usage for ResponseAgent response", exc_info=True)
+
+    return {"messages": [response.model_dump_json() if hasattr(response, 'model_dump_json') else response]}
 
 
 def extract_tasks(state: ManagerWorkerState):
