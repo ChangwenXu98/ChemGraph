@@ -44,7 +44,8 @@ initial_evaluations/
 test/
 test_outputs/
 *ir/
-log/
+log*
+out*
 
 .venv
 combine*
