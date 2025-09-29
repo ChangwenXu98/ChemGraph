@@ -20,6 +20,13 @@ from chemgraph.prompt.multi_agent_prompt import (
     executor_prompt,
     aggregator_prompt,
     formatter_multi_prompt,
+    supervisor_prompt,
+    dftwriter_prompt,
+    dft_agent_prompt,
+    dft_reader_agent_prompt,
+    calculater_prompt,
+    HPC_prompt,
+    hpc_agent_prompt,
 )
 from chemgraph.models.multi_agent_response import (
     PlannerResponse,
@@ -379,8 +386,9 @@ def loop_control(state: ManagerWorkerState):
     if task_idx >= len(task_list["worker_tasks"]):
         return state
 
-    task_prompt = task_list["worker_tasks"][task_idx]["prompt"]
-    worker_id = task_list["worker_tasks"][task_idx].get("worker_id", f"worker_{task_idx}")
+    task_obj = task_list["worker_tasks"][task_idx]
+    task_prompt = task_obj.get("prompt")
+    worker_id = task_obj.get("worker_id", f"worker_{task_idx}")
 
     state["current_worker"] = worker_id
 
@@ -390,6 +398,34 @@ def loop_control(state: ManagerWorkerState):
     if worker_id not in state["worker_channel"]:
         state["worker_channel"][worker_id] = []
 
+    # Allow task objects to include either a literal system prompt or a role alias
+    # that maps to one of the DREAMS-style prompts defined in multi_agent_prompt.
+    system_msg = None
+    if isinstance(task_obj, dict):
+        # explicit system prompt in the task
+        if "system_prompt" in task_obj and task_obj["system_prompt"]:
+            system_msg = task_obj["system_prompt"]
+        # role-based mapping: planner can set role: 'hpc', 'dftwriter', etc.
+        elif "role" in task_obj and task_obj["role"]:
+            role = str(task_obj["role"]).lower()
+            role_map = {
+                "supervisor": supervisor_prompt,
+                "dftwriter": dftwriter_prompt,
+                "dft_agent": dft_agent_prompt,
+                "dftreader": dft_reader_agent_prompt,
+                "dft_reader": dft_reader_agent_prompt,
+                "calculater": calculater_prompt,
+                "calculator": calculater_prompt,
+                "hpc": HPC_prompt,
+                "hpc_agent": hpc_agent_prompt,
+                "hpcagent": hpc_agent_prompt,
+            }
+            system_msg = role_map.get(role)
+
+    if system_msg:
+        state["worker_channel"][worker_id].append({"role": "system", "content": system_msg})
+
+    # Finally append the user's task prompt
     state["worker_channel"][worker_id].append({"role": "user", "content": task_prompt})
     print(f"[Worker {worker_id}] Now processing task: '{task_prompt}'")
     return state
