@@ -274,7 +274,8 @@ HPC_prompt = f"You are a very powerful high performance computing expert that ru
 QE_submission_example = """
 export OMP_NUM_THREADS=1
 
-spack load quantum-espresso@7.2
+export QE_BIN="/home/ziqiw/.spack/opt/spack/gcc-11.2.0/quantum-espresso/7.2-qn6e/bin"
+export PATH="$QE_BIN:$PATH"
 
 echo "Job started on `hostname` at `date`"
 
