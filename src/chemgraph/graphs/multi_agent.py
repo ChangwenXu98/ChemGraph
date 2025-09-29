@@ -13,8 +13,20 @@ from langgraph.checkpoint.memory import MemorySaver
 #     molecule_name_to_smiles,
 #     smiles_to_atomsdata,
 # )
-from chemgraph.tools.dreams_tools import find_pseudopotential, submit_single_job,write_script,calculate_lc,generate_convergence_test,generate_eos_test,\
-submit_and_monitor_job,find_job_list,read_energy_from_output,add_resource_suggestion,get_kspacing_ecutwfc
+from chemgraph.tools.dreams_tools import (
+    init_structure_data,
+    find_pseudopotential,
+    write_QE_script_w_ASE,
+    generate_convergence_test,
+    add_resource_suggestion,
+    submit_and_monitor_job,
+    get_kspacing_ecutwfc,
+    generate_eos_test,
+    calculate_lc,
+    find_job_list,
+    read_energy_from_output,
+    read_single_output,
+)
 from chemgraph.prompt.multi_agent_prompt import (
     planner_prompt,
     executor_prompt,
@@ -458,9 +470,18 @@ def contruct_multi_agent_graph(
         
         if tools is None:
             tools = [
-                find_pseudopotential, submit_single_job,write_script,calculate_lc, \
-                generate_convergence_test, generate_eos_test, submit_and_monitor_job, \
-                find_job_list,read_energy_from_output,add_resource_suggestion,get_kspacing_ecutwfc
+                init_structure_data,
+                find_pseudopotential,
+                write_QE_script_w_ASE,
+                generate_convergence_test,
+                add_resource_suggestion,
+                submit_and_monitor_job,
+                get_kspacing_ecutwfc,
+                generate_eos_test,
+                calculate_lc,
+                find_job_list,
+                read_energy_from_output,
+                read_single_output,
             ]
 
         graph_builder.add_node(
