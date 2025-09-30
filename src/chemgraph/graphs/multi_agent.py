@@ -538,9 +538,9 @@ def contruct_multi_agent_graph(
                 get_kspacing_ecutwfc,
                 generate_eos_test,
                 calculate_lc,
-                find_job_list,
-                read_energy_from_output,
-                read_single_output,
+                # find_job_list,
+                # read_energy_from_output,
+                # read_single_output,
             ]
 
         graph_builder.add_node(
