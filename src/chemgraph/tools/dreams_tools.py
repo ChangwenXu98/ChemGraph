@@ -47,7 +47,7 @@ from filecmp import cmp
 import contextlib
 from autocat.surface import generate_surface_structures
 from autocat.adsorption import get_adsorption_sites, get_adsorbate_height_estimate
-from src import var
+from chemgraph import var
 
 YourWorkingDir = "/home/changwex/turbo/projects/ChemGraph/out"
 
