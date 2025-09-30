@@ -92,9 +92,12 @@ Typical sequences (examples — adapt element/lattice as needed):
     qeInputFileName='<the .pwi>',
     partition='venkvis-cpu',
     nnodes=1, ntasks=48, runtime='2800',
-    submissionScript="spack load quantum-espresso@7.2\\n\\n"
+    submissionScript="module load spack\\n\\n"
+                     "spack load /knm3xn6\\n\\n"
+                     "export QE_BIN="/home/ziqiw/.spack/opt/spack/gcc-11.2.0/quantum-espresso/7.2-qn6e/bin"\\n\\n"
+                     "export PATH="$QE_BIN:$PATH"\\n\\n"
                      "echo \\"Job started on `hostname` at `date`\\"\\n\\n"
-                     "mpirun pw.x -i <the .pwi> > <the .pwi>.pwo\\n\\n"
+                     "mpirun "$QE_BIN/pw.x" -i <the .pwi> > <the .pwi>.pwo\\n\\n"
                      "echo \\"Job Ended at `date`\\"\\n",
     outputFilename='<the .pwi>.pwo'
   )
@@ -274,12 +277,15 @@ HPC_prompt = f"You are a very powerful high performance computing expert that ru
 QE_submission_example = """
 export OMP_NUM_THREADS=1
 
+module load spack
+spack load /knm3xn6
+
 export QE_BIN="/home/ziqiw/.spack/opt/spack/gcc-11.2.0/quantum-espresso/7.2-qn6e/bin"
 export PATH="$QE_BIN:$PATH"
 
 echo "Job started on `hostname` at `date`"
 
-mpirun pw.x -i [input_script_name.pwi] > [input_script_name.pwi].pwo
+mpirun "$QE_BIN/pw.x" -i [input_script_name.pwi] > [input_script_name.pwi].pwo
 
 echo " "
 echo "Job Ended at `date`"

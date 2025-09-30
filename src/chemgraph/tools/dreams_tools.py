@@ -724,13 +724,17 @@ def add_resource_suggestion(
     After agent generate resource suggestions and submission script based on the DFT input file, add it to the json file "resource_suggestions.json" in the WORKING_DIRECTORY.
     output filename must be <full input filename with extension>.<output_file_type>, 
     For example: {"input1.pwi": {"nnodes": 2, "ntasks": 4, "runtime": 60, "submissionScript": "
+module load spack\n \
+\n \
+spack load /knm3xn6\n \
+\n \
 export QE_BIN="/home/ziqiw/.spack/opt/spack/gcc-11.2.0/quantum-espresso/7.2-qn6e/bin"\n \
 \n \
 export PATH="$QE_BIN:$PATH"\n \
 \n \
 echo "Job started on `hostname` at `date`"\n \
 \n \
-mpirun pw.x -i input1.pwi > input1.pwi.pwo\n \
+mpirun "$QE_BIN/pw.x" -i input1.pwi > input1.pwi.pwo\n \
 \n \
 echo " "\n \
 echo "Job Ended at `date`"
