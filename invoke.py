@@ -46,7 +46,7 @@ if __name__ == "__main__":
         workflow_type=workflow_type,
         api_key=config_var["api_key"],
         structured_output=False,
-        recursion_limit=1000,
+        recursion_limit=50,
     )
 
     prompt = """
@@ -74,7 +74,7 @@ if __name__ == "__main__":
         for s in cg.workflow.stream(
             {"messages": prompt},
             stream_mode="values",
-            config={"configurable": {"thread_id": "1"}, "recursion_limit": 1000},
+            config={"configurable": {"thread_id": "1"}, "recursion_limit": 50},
         ):
             if "messages" in s:
                 # mirror DREAMS-like streaming log
@@ -83,6 +83,6 @@ if __name__ == "__main__":
         log_file.write(f"=== Session ended at {time.strftime('%Y-%m-%d %H:%M:%S')} ===\n\n")
 
     # Or, if you just want the final return value:
-    # result = cg.run(prompt, config={"configurable": {"thread_id": "1"}, "recursion_limit": 1000})
+    # result = cg.run(prompt, config={"configurable": {"thread_id": "1"}})
     # print(result)
     print("End, check the log file for details")
